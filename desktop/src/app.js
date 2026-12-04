@@ -832,7 +832,7 @@ function concept(a) {
     a.pages.map(p => h('button', { class: 'li' + (sel && sel.k === 'page' && sel.id === p.id ? ' on' : ''), 'data-pid': p.id, onclick: pick({ k: 'page', id: p.id }) }, p.title)),
     h('div', { class: 'lab', style: 'margin-top:24px;margin-bottom:8px' }, 'Concept delle canzoni'),
     a.songs.map(so => h('button', { class: 'li' + (sel && sel.k === 'song' && sel.id === so.id ? ' on' : ''), onclick: pick({ k: 'song', id: so.id }) },
-      h('i', { class: 'd' + (so.concept ? ' on' : '') }), so.title)));
+      h('i', { class: 'd', style: 'background:var(--' + so.stage + ')' }), so.title)));
   let right;
   if (!item) {
     right = h('div', { class: 'crb' }, h('p', { class: 'empty', style: 'white-space:normal' }, 'Crea una pagina per la storia dell’album, oppure scegli una canzone per scrivere il suo concept.'));
@@ -1623,7 +1623,10 @@ function openSync() {
   const draw = () => {
     const signed = !!(S.g && S.g.signed);
     const kids = [
-      h('h2', {}, 'Sincronizzazione con Google Drive')
+      h('div', { class: 'sync-head' },
+        h('h2', {}, 'Sincronizzazione con Google Drive'),
+        h('button', { class: 'sync-close', 'aria-label': 'Chiudi', onclick: close }, '×')
+      )
     ];
 
     if (!cidNow() && !window.__TAURI__?.opener?.openUrl) {
@@ -1653,7 +1656,7 @@ function openSync() {
             onclick: () => syncNow()
           }, 'Sincronizza ora'),
           h('button', {
-            class: 'ghost',
+            class: 'ghost danger',
             onclick: () => {
               if (confirm('Uscire da Google? I dati restano su questo dispositivo e nel tuo spazio privato.')) {
                 close();
@@ -1675,18 +1678,9 @@ function openSync() {
       );
     }
 
-    kids.push(
-      h('div', { class: 'mrow' },
-        h('button', {
-          class: 'ghost',
-          onclick: close
-        }, 'Chiudi')
-      )
-    );
-
     ov.replaceChildren(
       h('div', {
-        class: 'mdl',
+        class: 'mdl sync-mdl',
         role: 'dialog',
         'aria-label': 'Sincronizzazione'
       }, kids)
