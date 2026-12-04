@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Songbook</title>
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/songbook-icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/telefono.css">
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<div id="installBanner" style="
+    display:none;
+    position:fixed;
+    bottom:15px;
+    left:12px;
+    right:12px;
+    z-index:9999;
+    background:#201b2b;
+    border:1px solid #493568;
+    border-radius:14px;
+    padding:14px;
+    color:white;
+    font-family:Arial,sans-serif;
+    box-shadow:0 4px 20px #0008;
+">
+    <div style="display:flex;align-items:center;gap:12px;">
+        <div style="flex:1;">
+            <strong>Installa Songbook</strong>
+            <div style="font-size:12px;color:#aaa;margin-top:4px;">
+                Aggiungilo alla schermata Home per un'esperienza migliore.
+            </div>
+        </div>
+
+        <button id="installButton" style="
+            background:#9860ed;
+            color:white;
+            border:0;
+            border-radius:8px;
+            padding:10px 14px;
+            font-weight:bold;
+        ">Installa</button>
+
+        <button id="closeInstall" style="
+            background:transparent;
+            color:#aaa;
+            border:0;
+            font-size:20px;
+        ">×</button>
+    </div>
+</div>
+
+<script>
+let deferredPrompt = null;
+let installBannerDismissed = false;
+
+// Limita pinch-to-zoom e doppio tap
+document.addEventListener('touchstart', (event) => {
+    if (event.touches.length > 1) {
+        event.preventDefault();
+    }
+}, { passive: false });
+
+let lastTouchEnd = 0;
+
+document.addEventListener('touchend', (event) => {
+    const now = Date.now();
+
+    if (now - lastTouchEnd <= 300) {
+        event.preventDefault();
+    }
+
+    lastTouchEnd = now;
+}, { passive: false });
+
+document.addEventListener('gesturestart', (event) => {
+    event.preventDefault();
+});
+
+document.addEventListener('gesturechange', (event) => {
+    event.preventDefault();
+});
+
+document.addEventListener('gestureend', (event) => {
+    event.preventDefault();
+});
+
+// Installazione Songbook
+const installBanner = document.getElementById('installBanner');
+const installButton = document.getElementById('installButton');
+
+window.songbookIsInstalled = () => {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+        navigator.standalone === true ||
+        window.songbookInstalled === true;
+};
+
+// Gestione banner
+window.updateSongbookInstallBanner = (show) => {
+    if (!installBanner) return;
+
+    installBanner.style.display =
+        show &&
+        !window.songbookIsInstalled() &&
+        !installBannerDismissed
+            ? 'block'
+            : 'none';
+};
+
+// Avvio installazione
+window.installSongbook = async () => {
+    if (window.songbookIsInstalled()) return;
+
+    if (deferredPrompt) {
+        const promptEvent = deferredPrompt;
+        deferredPrompt = null;
+
+        promptEvent.prompt();
+        await promptEvent.userChoice;
+        return;
+    }
+
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (isIOS) {
+        alert(
+            'Puoi installare Songbook sulla schermata Home!\n\n' +
+            'Premi Condividi nel browser e seleziona ' +
+            '"Aggiungi alla schermata Home".'
+        );
+    } else {
+        alert(
+            'Per installare Songbook, apri il menu del browser ' +
+            'e seleziona "Installa app" oppure "Aggiungi alla schermata Home".'
+        );
+    }
+};
+
+// Pulsante del banner
+installButton.addEventListener('click', window.installSongbook);
+
+// Chiusura banner
+document.getElementById('closeInstall')?.addEventListener('click', () => {
+    installBannerDismissed = true;
+    installBanner.style.display = 'none';
+});
+
+// Rileva disponibilità installazione Android
+window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+});
+
+// Rileva installazione completata
+window.addEventListener('appinstalled', () => {
+    window.songbookInstalled = true;
+
+    installBanner.style.display = 'none';
+
+    document.querySelectorAll('.install-app-btn').forEach(button => {
+        button.remove();
+    });
+});
+
+// Caricamento applicazione esclusivamente su smartphone
+const isPhone = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent);
+
+if (isPhone) {
+    const script = document.createElement('script');
+    script.src = 'js/app.js';
+    document.body.appendChild(script);
+}
+</script>
+
+</body>
+</html>

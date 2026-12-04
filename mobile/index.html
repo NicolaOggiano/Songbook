@@ -1,0 +1,74 @@
+
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Songbook</title>
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: #101014;
+    }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const isPhone = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent);
+
+if (isPhone) {
+    location.replace('telefono.html' + location.search + location.hash);
+} else {
+    document.getElementById('app').innerHTML = `
+        <div style="
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            color: #ffffff;
+            background: #101014;
+        ">
+            <div style="font-size: 42px; margin-bottom: 20px;">♪</div>
+
+            <h1>Songbook Mobile</h1>
+
+            <p style="color: #999; max-width: 320px; line-height: 1.6;">
+                Songbook Mobile è disponibile esclusivamente su smartphone.
+            </p>
+
+            <p style="color: #999; max-width: 320px; line-height: 1.6;">
+                Vuoi utilizzare Songbook sul tuo PC?
+                Scarica il software desktop da qui:
+            </p>
+
+            <a href="https://www.downloadlink.com"
+               target="_blank"
+               rel="noopener noreferrer"
+               style="
+                   color: #fff;
+                   background: #6c5ce7;
+                   padding: 12px 24px;
+                   border-radius: 8px;
+                   text-decoration: none;
+                   margin-top: 10px;
+                   font-weight: bold;
+               ">
+                Scarica Songbook per PC
+            </a>
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>
