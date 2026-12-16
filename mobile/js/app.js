@@ -1,6 +1,6 @@
 const KEY = 'songbook:v3';
-const STAGES = [['idea','Idea'],['demo','Demo'],['final','Finale']];
-const NAV = [['board','▦','Board'],['lyrics','✎','Testi'],['concept','✺','Concept']];
+const STAGES = [['idea','Idea'],['demo','Demo'],['final','Final']];
+const NAV = [['board','▦','Board'],['lyrics','✎','Lyrics'],['concept','✺','Concept']];
 const uid = () => Math.random().toString(36).slice(2, 9);
 const fillRange = el => el.style.setProperty('--p', ((el.value - el.min) / ((el.max - el.min) || 1) * 100) + '%');
 document.addEventListener('input', e => { if (e.target.type === 'range') fillRange(e.target); });
@@ -97,7 +97,7 @@ window.updateSongbookInstallBanner?.(!!gate);
   save();
 }
 /* ---------- conferma personalizzata ---------- */
-function customConfirm(message, title = 'Conferma', confirmText = 'Conferma') {
+function customConfirm(message, title = 'Confirm', confirmText = 'Confirm') {
   return new Promise(resolve => {
     const overlay = h('div', { class: 'ov' },
       h('div', { class: 'mdl' },
@@ -109,7 +109,7 @@ function customConfirm(message, title = 'Conferma', confirmText = 'Conferma') {
               overlay.remove();
               resolve(false);
             }
-          }, 'Annulla'),
+          }, 'Cancel'),
           h('button', {
             class: 'danger',
             onclick: () => {
@@ -130,17 +130,17 @@ async function menu(t, a) {
   document.querySelectorAll('.pop').forEach(p => p.remove());
   const close = () => pop.remove();
   const pop = h('div', { class: 'pop' },
-    h('button', { onclick: async () => { close(); const n = prompt('Nuovo nome', a.name); if (n && n.trim()) { a.name = n.trim(); render(); } } }, 'Rinomina'),
-    h('button', { onclick: async () => { close(); pickCover(a); } }, 'Cambia copertina'),
+    h('button', { onclick: async () => { close(); const n = prompt('New name', a.name); if (n && n.trim()) { a.name = n.trim(); render(); } } }, 'Rename'),
+    h('button', { onclick: async () => { close(); pickCover(a); } }, 'Change cover'),
     h('button', { onclick: async () => {
       close();
-      if (await customConfirm('Eliminare l’album “' + a.name + '” e tutte le sue canzoni?', 'Elimina album', 'Elimina')) {
+      if (await customConfirm('Delete the album “' + a.name + '” and all its songs?', 'Delete album', 'Delete')) {
         S.albums = S.albums.filter(x => x.id !== a.id);
         S.deleted.push(a.id);
         if (S.album === a.id) S.album = null;
         render();
       }
-    } }, 'Elimina'));
+    } }, 'Delete'));
   t.append(pop);
   setTimeout(() => document.addEventListener('click', close, { once: true }), 0);
 }
@@ -150,12 +150,12 @@ function picker() {
   const tiles = S.albums.map(a => {
     const t = h('div', { class: 'tile' },
       h('button', { class: 'tb', onclick: () => open(a) }, cover(a, 148), h('span', { class: 'tn' }, a.name)),
-      h('button', { class: 'dots', 'aria-label': 'Opzioni di ' + a.name, onclick: e => { e.stopPropagation(); menu(t, a); } }, '···'));
+      h('button', { class: 'dots', 'aria-label': 'Options for ' + a.name, onclick: e => { e.stopPropagation(); menu(t, a); } }, '···'));
     return t;
   });
-  const nt = h('div', { class: 'tile new' }, h('button', { class: 'tb' }, h('div', { class: 'cover plus' }), h('span', { class: 'tn' }, 'Nuovo album')));
+  const nt = h('div', { class: 'tile new' }, h('button', { class: 'tb' }, h('div', { class: 'cover plus' }), h('span', { class: 'tn' }, 'New album')));
   nt.firstChild.addEventListener('click', () => {
-    const inp = h('input', { placeholder: 'Nome album', 'aria-label': 'Nome del nuovo album', maxlength: 60 });
+    const inp = h('input', { placeholder: 'Album name', 'aria-label': 'New album name', maxlength: 60 });
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter' && inp.value.trim()) {
         const a = { id: uid(), name: inp.value.trim(), pages: [], songs: [] };
@@ -170,7 +170,7 @@ function picker() {
   return h('div', { class: 'pick' },
     h('div', { class: 'ptop' }, authBtn()),
     h('div', {}, h('small', {}, h('span', { class: 'lg' }, 'S'), 'Songbook'),
-      h('h1', {}, S.albums.length ? 'Quale album apri?' : 'Crea il tuo primo album'),
+      h('h1', {}, S.albums.length ? 'Which album do you want to open?' : 'Create your first album'),
       h('div', { class: 'tiles' }, tiles, nt)));
 }
 
@@ -191,13 +191,13 @@ function shell() {
   const sel = h('button', {
     class: 'asel',
     type: 'button',
-    'aria-label': 'Tutti gli album',
+    'aria-label': 'All albums',
     style: 'width:' + (a.name.length + 4) + 'ch;min-width:90px;appearance:none;text-align:left;cursor:pointer',
     onclick: () => go('picker')
   }, a.name);
 
   const top = h('div', { class: 'top' },
-    h('button', { class: 'ib', 'aria-label': 'Tutti gli album', onclick: () => go('picker') }, '‹'),
+    h('button', { class: 'ib', 'aria-label': 'All albums', onclick: () => go('picker') }, '‹'),
     sel,
 
 
@@ -208,10 +208,10 @@ h('span', { class: 'sp' }),
 
 !window.songbookIsInstalled?.() ? h('button', {
     class: 'ib install-app-btn',
-    title: 'Installa Songbook',
-    'aria-label': 'Installa Songbook',
+    title: 'Install Songbook',
+    'aria-label': 'Install Songbook',
     onclick: () => window.installSongbook?.()
-}, 'Installa') : null,
+}, 'Install') : null,
 
 authBtn()
 );
@@ -229,28 +229,28 @@ const sec = (title, label, fn) => h('div', { class: 'sec' }, h('h3', {}, title),
 function home(a) {
   return h('div', { class: 'pad' },
     h('div', { class: 'hero' },
-      h('button', { class: 'cb', title: 'Cambia copertina', 'aria-label': 'Cambia copertina', onclick: () => pickCover(a) }, cover(a, 108)),
+      h('button', { class: 'cb', title: 'Change cover', 'aria-label': 'Change cover', onclick: () => pickCover(a) }, cover(a, 108)),
       h('div', {}, h('h1', {}, a.name),
         h('p', { class: 'stats' },
-          h('span', {}, h('b', {}, a.songs.length), ' canzoni'),
-          h('span', {}, h('b', {}, count(a, 'idea')), ' idee'),
+          h('span', {}, h('b', {}, a.songs.length), ' songs'),
+          h('span', {}, h('b', {}, count(a, 'idea')), ' ideas'),
           h('span', {}, h('b', {}, count(a, 'demo')), ' demo'),
-          h('span', {}, h('b', {}, count(a, 'final')), ' finali')),
+          h('span', {}, h('b', {}, count(a, 'final')), ' final')),
         h('div', { class: 'hb' },
-          h('button', { class: 'ghost', onclick: () => { const n = prompt('Nuovo nome dell’album', a.name); if (n && n.trim()) { a.name = n.trim(); render(); } } }, 'Rinomina')))),
+          h('button', { class: 'ghost', onclick: () => { const n = prompt('New album name', a.name); if (n && n.trim()) { a.name = n.trim(); render(); } } }, 'Rename')))),
     h('div', { class: 'two' },
-      h('section', {}, sec('Tracklist', 'Apri board', () => go('board')),
+      h('section', {}, sec('Tracklist', 'Open board', () => go('board')),
         a.songs.length ? a.songs.map((s, i) => h('button', { class: 'row ' + s.stage, onclick: () => { S.song = s.id; go('lyrics'); } },
           h('span', { class: 'i' }, i + 1), h('span', { class: 'tt' }, s.title),
           h('span', { class: 'pill ' + s.stage }, stageLabel(s)),
           h('span', { class: 'pen' + (s.lyrics ? ' on' : '') }, '✎')))
-          : h('p', { class: 'empty' }, 'Ancora nessuna canzone. Aggiungile dalla board.')),
-      h('section', {}, sec('Storia dell’album', 'Apri concept', () => go('concept')),
+          : h('p', { class: 'empty' }, 'No songs yet. Add them from the board.')),
+      h('section', {}, sec('Album story', 'Open concept', () => go('concept')),
         a.pages.length ? a.pages.slice(0, 3).map(p => h('button', { class: 'pc', onclick: () => { S.cref = { k: 'page', id: p.id }; go('concept'); } },
-          h('b', {}, p.title), h('span', {}, p.body || 'Pagina vuota')))
-          : h('p', { class: 'empty', style: 'margin-bottom:10px' }, 'Nessuna pagina ancora.'),
+          h('b', {}, p.title), h('span', {}, p.body || 'Empty page')))
+          : h('p', { class: 'empty', style: 'margin-bottom:10px' }, 'No pages yet.'),
         h('div', { style: 'height:16px' }),
-        sec('Board', 'Apri board', () => go('board')),
+        sec('Board', 'Open board', () => go('board')),
         h('div', { class: 'cnt' }, STAGES.map(([k, l]) => h('div', {}, h('span', { class: 'pill ' + k }, l), h('strong', {}, count(a, k))))))));
 }
 
@@ -258,7 +258,7 @@ function home(a) {
 function board(a) {
   const cols = STAGES.map(([key, label]) => {
     const items = a.songs.filter(s => s.stage === key);
-    const inp = h('input', { class: 'cadd', placeholder: 'Titolo della nuova canzone', 'aria-label': 'Nuova canzone in ' + label, maxlength: 80 });
+    const inp = h('input', { class: 'cadd', placeholder: 'New song title', 'aria-label': 'New song in ' + label, maxlength: 80 });
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter' && inp.value.trim()) {
         a.songs.push({ id: uid(), title: inp.value.trim(), stage: key, lyrics: '' });
@@ -294,8 +294,8 @@ function board(a) {
   });
   return h('div', { class: 'board' },
     h('div', { class: 'bhead' },
-      h('button', { class: 'btn', onclick: () => document.querySelector('[data-col="idea"] .cadd').focus() }, '+ Nuova canzone'),
-      h('span', { class: 'meta' }, count(a, 'final') + ' di ' + a.songs.length + ' finite · trascina per ordinare, doppio clic per rinominare')),
+      h('button', { class: 'btn', onclick: () => document.querySelector('[data-col="idea"] .cadd').focus() }, '+ New song'),
+      h('span', { class: 'meta' }, count(a, 'final') + ' of ' + a.songs.length + ' final · drag to reorder, double-click to rename')),
     h('div', { class: 'bcols' }, cols));
 }
 
@@ -319,19 +319,19 @@ function card(s) {
     h('span', { class: 'dot', style: 'background:var(--' + s.stage + ')' }),
     h('span', { class: 'tt', title: s.title }, s.title),
     h('span', { class: 'acts' },
-      h('button', { 'aria-label': 'Elimina canzone', onclick: async () => {
-  if (await customConfirm('Eliminare la canzone “' + s.title + '”?', 'Elimina canzone', 'Elimina')) {
+      h('button', { 'aria-label': 'Delete song', onclick: async () => {
+  if (await customConfirm('Delete the song “' + s.title + '”?', 'Delete song', 'Delete')) {
     a.songs = a.songs.filter(x => x.id !== s.id);
     idb.del('a:' + ((s.audio && s.audio.rev) || s.id)).catch(() => {});
     render();
   }
 } }, '×'),
-      h('button', { class: 'lk' + (s.lyrics ? ' on' : ''), 'aria-label': 'Apri il testo', onclick: () => { S.song = s.id; go('lyrics'); } }, '✎')));
+      h('button', { class: 'lk' + (s.lyrics ? ' on' : ''), 'aria-label': 'Open lyrics', onclick: () => { S.song = s.id; go('lyrics'); } }, '✎')));
   c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', s.id); setTimeout(() => c.classList.add('dragging'), 0); });
   c.addEventListener('dragend', () => c.classList.remove('dragging'));
   c.addEventListener('dblclick', e => {
     if (e.target.closest('.acts')) return;
-    const t = prompt('Nuovo titolo', s.title);
+    const t = prompt('New title', s.title);
     if (t && t.trim()) { s.title = t.trim(); render(); }
   });
   c.addEventListener('keydown', e => {
@@ -488,7 +488,7 @@ function rankRhy(list, w, used) {
     .sort((p, q) => q.sc - p.sc).map(x => x.w);
 }
 function chip(w, cls) {
-  const b = h('button', { class: 'chip ' + (cls || ''), title: 'Clic per copiare' }, w, h('small', {}, syl(w)));
+  const b = h('button', { class: 'chip ' + (cls || ''), title: 'Click to copy' }, w, h('small', {}, syl(w)));
   b.addEventListener('click', () => {
     try { navigator.clipboard.writeText(w); } catch (e) {}
     b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 700);
@@ -499,28 +499,28 @@ async function lookup(kind, word, out, a, s, text) {
   word = word.trim().toLowerCase();
   const tok = out._t = (out._t || 0) + 1;
   const say = (...n) => { if (out._t === tok) out.replaceChildren(...n.flat(Infinity).filter(Boolean)); };
-  if (!word) return say(h('p', { class: 'rh' }, 'Scrivi una parola o mettila sotto il cursore.'));
+  if (!word) return say(h('p', { class: 'rh' }, 'Type a word or put the cursor on one.'));
   const grp = (label, arr, cls) => arr.length ? [h('div', { class: 'lab sub' }, label), h('div', { class: 'chips' }, arr.map(x => chip(x, cls)))] : null;
   const urlFor = c => 'https://sapere.virgilio.it/parole/' + (kind === 'syn' ? 'sinonimi-e-contrari/' : 'rimario/') + encodeURIComponent(c);
-  const link = h('a', { class: 'xl', href: urlFor(word), target: '_blank', rel: 'noopener' }, 'Cerca su Virgilio ↗');
+  const link = h('a', { class: 'xl', href: urlFor(word), target: '_blank', rel: 'noopener' }, 'Search on Virgilio ↗');
   const k = rkey(word);
   const mine = kind === 'rim' && k ? [...new Set(a.songs.flatMap(so => words(so.id === s.id ? text : (so.lyrics || '')).filter(x => x.k === k).map(x => x.w.toLowerCase())))].filter(x => x !== word).slice(0, 20) : [];
-  const note = h('p', { class: 'rh', style: 'margin-top:12px' }, 'Clic su una parola per copiarla. Il numero piccolo sono le sillabe; i bordi viola sono i consigli. Fonte: Wiktionary.');
+  const note = h('p', { class: 'rh', style: 'margin-top:12px' }, 'Click a word to copy it. The small number is the syllable count; purple borders are suggestions. Source: Wiktionary.');
   const show = (data, c) => {
     let body;
     if (kind === 'syn') {
       const all = rankSyn(data.syn, word);
-      body = data.syn.length || data.con.length ? [grp('Consigliati', all.slice(0, 10), 'rec'), grp('Altri sinonimi', all.slice(10, 70)), grp('Contrari', data.con.slice(0, 30))] : null;
+      body = data.syn.length || data.con.length ? [grp('Suggested', all.slice(0, 10), 'rec'), grp('More synonyms', all.slice(10, 70)), grp('Antonyms', data.con.slice(0, 30))] : null;
     } else {
       const used = new Set(words(text).map(x => x.w.toLowerCase())), all = rankRhy(data.list, word, used);
-      body = data.list.length || mine.length ? [data.keys && data.keys.length ? h('p', { class: 'rh' }, (data.guess ? 'Rima stimata in ' : 'Rima in ') + data.keys.map(x => '-' + x).join(', ')) : null, grp('Nei tuoi testi', mine, 'mine'), grp('Consigliate', all.slice(0, 12), 'rec'), grp('Altre rime', all.slice(12, 80))] : null;
+      body = data.list.length || mine.length ? [data.keys && data.keys.length ? h('p', { class: 'rh' }, (data.guess ? 'Estimated rhyme in ' : 'Rhyme in ') + data.keys.map(x => '-' + x).join(', ')) : null, grp('In your lyrics', mine, 'mine'), grp('Suggested', all.slice(0, 12), 'rec'), grp('More rhymes', all.slice(12, 80))] : null;
     }
-    say(body ? [c !== word ? h('p', { class: 'rh' }, 'Risultati per “' + c + '”') : null, body, note] : [h('p', { class: 'rh' }, 'Nessun risultato per “' + word + '”.'), link]);
+    say(body ? [c !== word ? h('p', { class: 'rh' }, 'Results for “' + c + '”') : null, body, note] : [h('p', { class: 'rh' }, 'No results for “' + word + '”.'), link]);
   };
   const cands = kind === 'syn' ? lemmas(word) : [word];
   const hit = cands.find(c => wc[kind + ':' + c]);
   if (hit) return show(wc[kind + ':' + hit], hit);
-  say(grp('Nei tuoi testi', mine, 'mine'), h('p', { class: 'rh' }, 'Cerco “' + word + '” sul web…'));
+  say(grp('In your lyrics', mine, 'mine'), h('p', { class: 'rh' }, 'Searching “' + word + '” on the web…'));
   const res = await Promise.allSettled(cands.map(async c => {
     const d = kind === 'syn' ? await synonyms(c) : await rhymeWords(c);
     const full = (d.syn || []).length || (d.con || []).length || (d.list || []).length;
@@ -532,7 +532,7 @@ async function lookup(kind, word, out, a, s, text) {
   if (res.some(r => r.status === 'fulfilled')) return show({ syn: [], con: [], list: [] }, word);
   const r0 = res[0].reason;
   const why = r0 && r0.message ? r0.message : String(r0);
-  say(grp('Nei tuoi testi', mine, 'mine'), h('p', { class: 'rh' }, 'Non riesco a collegarmi a Wiktionary.'), h('p', { class: 'rh' }, 'Dettagli: ' + why), link);
+  say(grp('In your lyrics', mine, 'mine'), h('p', { class: 'rh' }, 'Can’t connect to Wiktionary.'), h('p', { class: 'rh' }, 'Details: ' + why), link);
 }
 
 /* ---------- player ---------- */
@@ -545,23 +545,23 @@ function playerBar(s) {
   let url = null, drag = false;
   const akey = () => 'a:' + ((s.audio && s.audio.rev) || s.id);
   const fmt = t => isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00';
-  const pp = h('button', { class: 'pp', 'aria-label': 'Riproduci', disabled: 'disabled' }, '▶');
-  const seek = h('input', { class: 'seek', type: 'range', min: 0, max: 1000, value: 0, step: 1, 'aria-label': 'Posizione', disabled: 'disabled' });
+  const pp = h('button', { class: 'pp', 'aria-label': 'Play', disabled: 'disabled' }, '▶');
+  const seek = h('input', { class: 'seek', type: 'range', min: 0, max: 1000, value: 0, step: 1, 'aria-label': 'Position', disabled: 'disabled' });
   const tm = h('span', { class: 'ptime' }, '0:00 / 0:00');
   const vol = h('input', { class: 'pvol', type: 'range', min: 0, max: 100, value: 80, 'aria-label': 'Volume' });
   const nm = h('span', { class: 'pname' });
-  const up = h('button', { class: 'track-action' }, 'Carica traccia');
-  const rm = h('button', { class: 'track-action danger', 'aria-label': 'Rimuovi la traccia', title: 'Rimuovi la traccia' }, 'Rimuovi traccia');
-  const note = h('button', { class: 'track-note', 'aria-label': 'Opzioni traccia', title: 'Opzioni traccia' }, '♫');
+  const up = h('button', { class: 'track-action' }, 'Upload track');
+  const rm = h('button', { class: 'track-action danger', 'aria-label': 'Remove track', title: 'Remove track' }, 'Remove track');
+  const note = h('button', { class: 'track-note', 'aria-label': 'Track options', title: 'Track options' }, '♫');
   const actions = h('div', { class: 'track-actions' }, note, h('div', { class: 'track-menu' }, up, rm));
   note.addEventListener('click', () => actions.classList.toggle('open'));
   const ui = () => {
     const has = !!url;
     pp.disabled = !has; seek.disabled = !has; rm.style.display = has ? '' : 'none';
-    nm.textContent = has ? ((s.audio && s.audio.name) || 'Traccia') : 'Nessuna traccia caricata';
-    up.textContent = has ? 'Sostituisci' : 'Carica traccia';
+    nm.textContent = has ? ((s.audio && s.audio.name) || 'Track') : 'No track loaded';
+    up.textContent = has ? 'Replace' : 'Upload track';
     pp.textContent = au.paused ? '▶' : '⏸';
-    pp.setAttribute('aria-label', au.paused ? 'Riproduci' : 'Pausa');
+    pp.setAttribute('aria-label', au.paused ? 'Play' : 'Pause');
     tm.textContent = fmt(au.currentTime) + ' / ' + fmt(au.duration);
     if (!drag) seek.value = au.duration ? au.currentTime / au.duration * 1000 : 0;
     fillRange(seek);
@@ -591,7 +591,7 @@ function playerBar(s) {
       const ext = (file.name.split('.').pop() || '').toLowerCase();
       const allowed = ['mp3', 'wav', 'm4a', 'aac', 'flac', 'ogg', 'opus', 'aiff', 'aif', 'wma'];
       if (!allowed.includes(ext) || (file.type && file.type.startsWith('video/'))) {
-        alert('Seleziona un file audio (MP3, WAV, M4A, AAC, FLAC, OGG, OPUS, AIFF o WMA). I video non sono supportati.');
+        alert('Select an audio file (MP3, WAV, M4A, AAC, FLAC, OGG, OPUS, AIFF or WMA). Video files are not supported.');
         return;
       }
 
@@ -605,14 +605,14 @@ function playerBar(s) {
         setBlob(file);
       } catch (e) {
         console.error('Errore caricamento audio:', e);
-        alert('Non riesco a salvare questa traccia. Controlla lo spazio disponibile sul dispositivo e riprova.');
+        alert('Can’t save this track. Check the free space on your device and try again.');
       }
     });
     f.click();
   });
 rm.addEventListener('click', async () => {
   actions.classList.remove('open');
-  if (!await customConfirm('Rimuovere la traccia audio da “' + s.title + '”?', 'Rimuovi audio', 'Rimuovi')) return;
+  if (!await customConfirm('Remove the audio track from “' + s.title + '”?', 'Remove audio', 'Remove')) return;
   try { await idb.del(akey()); } catch (e) {}
   delete s.audio;
   save();
@@ -632,7 +632,7 @@ function openVersionMenu(song, songs = [song]) {
     song.vcur = song.vs[song.vs.length - 1].n;
     delete song.versions;
   }
-  const label = v => v.name || 'Versione ' + v.n;
+  const label = v => v.name || 'Version ' + v.n;
   const overlay = h('div', { class: 'version-sheet-overlay', onclick: e => { if (e.target === overlay) overlay.remove(); } });
   const sheet = h('div', { class: 'version-sheet' });
   const close = () => overlay.remove();
@@ -640,7 +640,7 @@ function openVersionMenu(song, songs = [song]) {
   const row = (txt, fn, cls = '') => h('button', { class: 'version-sheet-row ' + cls, onclick: fn }, txt);
   const change = () => {
     sheet.replaceChildren(heading,
-      h('div', { class: 'version-sheet-subtitle' }, 'Cambia versione'),
+      h('div', { class: 'version-sheet-subtitle' }, 'Change version'),
       ...song.vs.map(v => row(label(v) + (v.n === song.vcur ? '  ✓' : ''), () => {
         song.vcur = v.n;
         S.song = song.id;
@@ -650,7 +650,7 @@ function openVersionMenu(song, songs = [song]) {
   };
   const changeSong = () => {
     sheet.replaceChildren(heading,
-      h('div', { class: 'version-sheet-subtitle' }, 'Cambia canzone'),
+      h('div', { class: 'version-sheet-subtitle' }, 'Change song'),
       ...songs.map(item => row(item.title + (item.id === song.id ? '  ✓' : ''), () => {
         S.song = item.id;
         close();
@@ -659,23 +659,23 @@ function openVersionMenu(song, songs = [song]) {
   };
   const showMain = () => {
     sheet.replaceChildren(heading,
-      row('Cambia canzone', changeSong),
-      row('+ Nuova versione', () => {
+      row('Change song', changeSong),
+      row('+ New version', () => {
         const current = song.vs.find(v => v.n === song.vcur) || song.vs[0];
         const v = { n: ++song.vn, name: '', text: current ? current.text : song.lyrics || '' };
         song.vs.push(v); song.vcur = v.n; close(); render();
       }, 'accent'),
-      row('Cambia versione', change),
-      row('Rinomina', () => {
+      row('Change version', change),
+      row('Rename', () => {
         const v = song.vs.find(x => x.n === song.vcur) || song.vs[0];
-        const n = prompt('Nome della versione', label(v));
+        const n = prompt('Version name', label(v));
         if (n !== null) { v.name = n.trim(); close(); render(); }
       }),
-      row('Elimina versione', async () => {
-        if (song.vs.length < 2) { close(); alert('Deve rimanere almeno una versione.'); return; }
+      row('Delete version', async () => {
+        if (song.vs.length < 2) { close(); alert('At least one version must remain.'); return; }
         const v = song.vs.find(x => x.n === song.vcur) || song.vs[0];
         close();
-        if (await customConfirm('Eliminare la versione “' + label(v) + '”? Il suo testo andrà perso.', 'Elimina versione', 'Elimina')) {
+        if (await customConfirm('Delete the version “' + label(v) + '”? Its lyrics will be lost.', 'Delete version', 'Delete')) {
           song.vs.splice(song.vs.indexOf(v), 1);
           song.vcur = song.vs[song.vs.length - 1].n;
           render();
@@ -689,7 +689,7 @@ function openVersionMenu(song, songs = [song]) {
 
 /* ---------- testi ---------- */
 function lyrics(a) {
-  if (!a.songs.length) return h('div', { class: 'pad' }, h('p', { class: 'empty' }, 'Aggiungi una canzone dalla board per scrivere il suo testo.'));
+  if (!a.songs.length) return h('div', { class: 'pad' }, h('p', { class: 'empty' }, 'Add a song from the board to write its lyrics.'));
   const s = a.songs.find(x => x.id === S.song) || a.songs[0];
   S.song = s.id;
   if (!s.vs) {
@@ -702,7 +702,7 @@ function lyrics(a) {
   const cv = () => s.vs.find(v => v.n === s.vcur) || s.vs[0];
   const pre = h('pre', { class: 'hl', 'aria-hidden': 'true' });
   const gut = h('div', { class: 'gut', 'aria-hidden': 'true' });
-  const ta = h('textarea', { class: 'ed', wrap: 'off', spellcheck: 'false', placeholder: 'Scrivi qui il testo…', 'aria-label': 'Testo di ' + s.title });
+  const ta = h('textarea', { class: 'ed', wrap: 'off', spellcheck: 'false', placeholder: 'Write your lyrics here…', 'aria-label': 'Lyrics for ' + s.title });
   ta.value = cv().text; s.lyrics = ta.value;
   const side = h('aside', { class: 'rp' });
   const sn = h('span', { class: 'sn' });
@@ -714,15 +714,15 @@ function lyrics(a) {
     pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; gut.scrollTop = ta.scrollTop;
   };
   const box = (title, kind) => {
-    const inp = h('input', { placeholder: 'Scrivi una parola…', 'aria-label': title, maxlength: 40 });
-    const out = h('div', { class: 'bx' }, h('p', { class: 'rh' }, 'Metti il cursore su una parola del testo o scrivila qui.'));
+    const inp = h('input', { placeholder: 'Type a word…', 'aria-label': title, maxlength: 40 });
+    const out = h('div', { class: 'bx' }, h('p', { class: 'rh' }, 'Put the cursor on a word in the lyrics or type one here.'));
     const run = () => lookup(kind, inp.value, out, a, s, ta.value);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
     return { inp, run, el: h('section', { class: 'rbox' }, h('div', { class: 'lab' }, title),
-      h('div', { class: 'npr' }, inp, h('button', { class: 'btn sq', 'aria-label': 'Cerca ' + title, onclick: run }, h('span', { class: 'search-icon' }, '⌕'))), out) };
+      h('div', { class: 'npr' }, inp, h('button', { class: 'btn sq', 'aria-label': 'Search ' + title, onclick: run }, h('span', { class: 'search-icon' }, '⌕'))), out) };
   };
-  const bs = box('Sinonimi', 'syn'), br = box('Rime', 'rim');
-  const grip = h('div', { class: 'grip', role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Ridimensiona i riquadri', tabindex: '0' });
+  const bs = box('Synonyms', 'syn'), br = box('Rhymes', 'rim');
+  const grip = h('div', { class: 'grip', role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Resize panels', tabindex: '0' });
   const apply = f => { bs.el.style.flex = f + ' 1 0'; br.el.style.flex = (1 - f) + ' 1 0'; };
   const setSplit = f => {
     const tot = (bs.el.offsetHeight + br.el.offsetHeight) || 1, lo = Math.min(110 / tot, 0.5);
@@ -757,12 +757,12 @@ function lyrics(a) {
   ta.addEventListener('scroll', () => { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; gut.scrollTop = ta.scrollTop; });
   ['keyup', 'click', 'focus'].forEach(ev => ta.addEventListener(ev, rhymes));
 
-  const songSel = h('select', { 'aria-label': 'Canzone', onchange: e => { S.song = e.target.value; render(); } },
+  const songSel = h('select', { 'aria-label': 'Song', onchange: e => { S.song = e.target.value; render(); } },
     a.songs.map(x => h('option', { value: x.id, selected: x.id === s.id }, x.title)));
-  const vname = v => v.name || 'Versione ' + v.n;
-  const vers = h('select', { 'aria-label': 'Versioni' });
-  const vedit = h('button', { class: 'ib', title: 'Rinomina la versione', 'aria-label': 'Rinomina la versione' }, '✎');
-  const vdel = h('button', { class: 'ib', title: 'Elimina la versione', 'aria-label': 'Elimina la versione' }, '🗑');
+  const vname = v => v.name || 'Version ' + v.n;
+  const vers = h('select', { 'aria-label': 'Versions' });
+  const vedit = h('button', { class: 'ib', title: 'Rename version', 'aria-label': 'Rename version' }, '✎');
+  const vdel = h('button', { class: 'ib', title: 'Delete version', 'aria-label': 'Delete version' }, '🗑');
   const fillVers = () => {
     vers.replaceChildren(...s.vs.map(v => h('option', { value: v.n }, vname(v))));
     vers.value = String(cv().n);
@@ -772,13 +772,13 @@ function lyrics(a) {
   vers.addEventListener('change', () => { s.vcur = +vers.value; loadV(); });
   const dup = () => { const v = { n: ++s.vn, name: '', text: ta.value }; s.vs.push(v); s.vcur = v.n; loadV(); };
   vedit.addEventListener('click', () => {
-    const v = cv(), n = prompt('Nome della versione', vname(v));
+    const v = cv(), n = prompt('Version name', vname(v));
     if (n !== null) { v.name = n.trim(); save(); fillVers(); }
   });
 vdel.addEventListener('click', async () => {
   if (s.vs.length < 2) return;
   const v = cv();
-  if (await customConfirm('Eliminare la versione “' + vname(v) + '”? Il suo testo andrà perso.', 'Elimina versione', 'Elimina')) {
+  if (await customConfirm('Delete the version “' + vname(v) + '”? Its lyrics will be lost.', 'Delete version', 'Delete')) {
     s.vs.splice(s.vs.indexOf(v), 1);
     s.vcur = s.vs[s.vs.length - 1].n;
     loadV();
@@ -786,16 +786,16 @@ vdel.addEventListener('click', async () => {
 });
   fillVers();
   ta.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); } });
-  const rb = h('button', { class: 'ghost' + (S.showR ? ' on' : ''), onclick: () => { S.showR = !S.showR; rb.classList.toggle('on', S.showR); rimeControls.hidden = !S.showR; paint(); save(); } }, 'Evidenzia rime');
-  const range = h('input', { type: 'range', min: 1, max: 8, value: S.rn, 'aria-label': 'Gruppi di rime mostrati' });
-  const rimeControls = h('div', { class: 'rime-controls' }, h('span', { class: 'lab' }, 'Gruppi'), range, sn);
+  const rb = h('button', { class: 'ghost' + (S.showR ? ' on' : ''), onclick: () => { S.showR = !S.showR; rb.classList.toggle('on', S.showR); rimeControls.hidden = !S.showR; paint(); save(); } }, 'Highlight rhymes');
+  const range = h('input', { type: 'range', min: 1, max: 8, value: S.rn, 'aria-label': 'Rhyme groups shown' });
+  const rimeControls = h('div', { class: 'rime-controls' }, h('span', { class: 'lab' }, 'Groups'), range, sn);
   rimeControls.hidden = !S.showR;
   range.addEventListener('input', () => { S.rn = +range.value; paint(); save(); });
   const ew = h('div', { class: 'edwrap' + (S.showS ? ' g' : '') }, gut, pre, ta);
-  const sb = h('button', { class: 'ghost' + (S.showS ? ' on' : ''), onclick: () => { S.showS = !S.showS; sb.classList.toggle('on', S.showS); ew.classList.toggle('g', S.showS); paint(); save(); } }, 'Sillabe');
+  const sb = h('button', { class: 'ghost' + (S.showS ? ' on' : ''), onclick: () => { S.showS = !S.showS; sb.classList.toggle('on', S.showS); ew.classList.toggle('g', S.showS); paint(); save(); } }, 'Syllables');
   paint();
   const lyr = h('div', { class: 'lyr' });
-  const dictTitle = h('strong', {}, 'Sinonimi');
+  const dictTitle = h('strong', {}, 'Synonyms');
   const closeDict = () => {
     // A chiusura completata, azzera sempre la posizione del pannello:
     // alla prossima apertura deve ripartire dal bordo superiore.
@@ -807,7 +807,7 @@ vdel.addEventListener('click', async () => {
   };
   const dictHandle = h('div', { class: 'dict-handle', 'aria-hidden': 'true' });
   const dictHeadRow = h('div', { class: 'dict-head-row' },
-    h('button', { class: 'ib', 'aria-label': 'Torna al testo', onclick: closeDict }, '‹'),
+    h('button', { class: 'ib', 'aria-label': 'Back to lyrics', onclick: closeDict }, '‹'),
     dictTitle);
   const dictHead = h('div', { class: 'dict-head' }, dictHandle, dictHeadRow);
   side.prepend(dictHead);
@@ -861,15 +861,15 @@ vdel.addEventListener('click', async () => {
       lyr.classList.toggle('dict-syn', !same && tab === 'syn');
       lyr.classList.toggle('dict-rim', !same && tab === 'rim');
       if (!same) {
-        dictTitle.textContent = tab === 'syn' ? 'Sinonimi' : 'Rime';
+        dictTitle.textContent = tab === 'syn' ? 'Synonyms' : 'Rhymes';
         (tab === 'syn' ? bs.inp : br.inp).focus({ preventScroll: true });
       }
     }
   }, label);
-  const dictBar = h('div', { class: 'dict-bar' }, dictButton('Sinonimi', 'syn'), dictButton('Rime', 'rim'));
+  const dictBar = h('div', { class: 'dict-bar' }, dictButton('Synonyms', 'syn'), dictButton('Rhymes', 'rim'));
   lyr.append(
     h('div', { class: 'tb2' },
-      h('button', { class: 'song-version-trigger', onclick: () => openVersionMenu(s, a.songs), 'aria-label': 'Cambia canzone o gestisci versioni di ' + s.title },
+      h('button', { class: 'song-version-trigger', onclick: () => openVersionMenu(s, a.songs), 'aria-label': 'Change song or manage versions of ' + s.title },
         h('strong', {}, s.title),
         h('span', { class: 'song-version-caret' }, '▾'),
         h('small', {}, vname(cv())))),
@@ -927,7 +927,7 @@ function addImages(item) {
   f.addEventListener('change', async () => {
     for (const file of f.files) {
       try { const id = uid() + uid(); await idb.put(id, await shrink(file)); item.imgs.push({ id }); }
-      catch (e) { alert('Non riesco a salvare “' + file.name + '”.'); }
+      catch (e) { alert('Can’t save “' + file.name + '”.'); }
     }
     render();
   });
@@ -935,16 +935,16 @@ function addImages(item) {
 }
 function zoom(url) {
   const o = h('div', { style: 'position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:grid;place-items:center;cursor:zoom-out', onclick: () => o.remove() },
-    h('img', { src: url, alt: 'Immagine ingrandita', style: 'max-width:92vw;max-height:92vh;border-radius:8px' }));
+    h('img', { src: url, alt: 'Enlarged image', style: 'max-width:92vw;max-height:92vh;border-radius:8px' }));
   document.body.append(o);
 }
 function gallery(item) {
   if (!item.imgs.length) return null;
   return h('div', { class: 'gal' }, item.imgs.map(im => {
-    const img = h('img', { alt: 'Immagine del concept' });
+    const img = h('img', { alt: 'Concept image' });
     idb.get(im.id).then(b => { if (b) img.src = URL.createObjectURL(b); });
     img.addEventListener('click', () => { if (img.src) zoom(img.src); });
-    const del = h('button', { class: 'gx', 'aria-label': 'Rimuovi immagine', onclick: e => { e.stopPropagation(); item.imgs.splice(item.imgs.indexOf(im), 1); idb.del(im.id); render(); } }, '×');
+    const del = h('button', { class: 'gx', 'aria-label': 'Remove image', onclick: e => { e.stopPropagation(); item.imgs.splice(item.imgs.indexOf(im), 1); idb.del(im.id); render(); } }, '×');
     return h('div', { class: 'gi' }, img, editing ? del : null);
   }));
 }
@@ -957,7 +957,7 @@ function concept(a) {
     const p = a.pages.find(x => x.id === sel.id);
     if (p) item = { t: p.title, b: p.body, page: true, imgs: p.imgs || (p.imgs = []), set: (t, b) => { p.title = t; p.body = b; },
       del: async () => {
-  if (await customConfirm('Eliminare la pagina “' + p.title + '”?', 'Elimina concept', 'Elimina')) {
+  if (await customConfirm('Delete the page “' + p.title + '”?', 'Delete concept', 'Delete')) {
     p.imgs.forEach(i => idb.del(i.id));
     a.pages = a.pages.filter(x => x !== p);
     S.cref = null;
@@ -968,7 +968,7 @@ function concept(a) {
     const so = a.songs.find(x => x.id === sel.id);
     if (so) item = { t: so.title, b: so.concept || '', imgs: so.cimgs || (so.cimgs = []), set: (t, b) => { so.concept = b; },
       del: async () => {
-  if (await customConfirm('Svuotare il concept di “' + so.title + '”, immagini comprese?', 'Elimina concept', 'Elimina')) {
+  if (await customConfirm('Clear the concept of “' + so.title + '”, including images?', 'Delete concept', 'Delete')) {
     so.cimgs.forEach(i => idb.del(i.id));
     so.cimgs = [];
     so.concept = '';
@@ -977,7 +977,7 @@ function concept(a) {
 } };
   }
   if (!item && a.pages.length && !(sel && sel.k) && !window.matchMedia('(max-width: 700px)').matches) { S.cref = { k: 'page', id: a.pages[0].id }; return concept(a); }
-  const np = h('input', { placeholder: 'Titolo della nuova pagina…', 'aria-label': 'Titolo della nuova pagina', maxlength: 80 });
+  const np = h('input', { placeholder: 'New page title…', 'aria-label': 'New page title', maxlength: 80 });
   const addp = () => {
     const t = np.value.trim();
     if (!t) return;
@@ -987,10 +987,10 @@ function concept(a) {
   np.addEventListener('keydown', e => { if (e.key === 'Enter') addp(); });
   const pick = ref => () => { S.cref = ref; render(); };
   const left = h('aside', { class: 'cl2' },
-    h('div', { class: 'lab' }, 'Storia dell’album'),
-    h('div', { class: 'npr' }, np, h('button', { class: 'btn sq', 'aria-label': 'Aggiungi pagina', onclick: addp }, '+')),
+    h('div', { class: 'lab' }, 'Album story'),
+    h('div', { class: 'npr' }, np, h('button', { class: 'btn sq', 'aria-label': 'Add page', onclick: addp }, '+')),
     a.pages.map(p => h('button', { class: 'li' + (sel && sel.k === 'page' && sel.id === p.id ? ' on' : ''), 'data-pid': p.id, onclick: pick({ k: 'page', id: p.id }) }, p.title)),
-    h('div', { class: 'lab', style: 'margin-top:24px;margin-bottom:8px' }, 'Concept delle canzoni'),
+    h('div', { class: 'lab', style: 'margin-top:24px;margin-bottom:8px' }, 'Song concepts'),
     a.songs.map(so => h('button', { class: 'li' + (sel && sel.k === 'song' && sel.id === so.id ? ' on' : ''), onclick: pick({ k: 'song', id: so.id }) },
       h('i', { class: 'd', style: 'background:var(--' + so.stage + ')' }), so.title)));
   let right;
@@ -999,27 +999,27 @@ function concept(a) {
   } else {
     let body;
     if (editing) {
-      const ti = h('input', { value: item.t, 'aria-label': 'Titolo', style: 'width:100%;margin-bottom:12px;font-weight:600' });
-      const ta = h('textarea', { placeholder: 'Scrivi liberamente: temi, transizioni, perché esiste questa traccia…' });
+      const ti = h('input', { value: item.t, 'aria-label': 'Title', style: 'width:100%;margin-bottom:12px;font-weight:600' });
+      const ta = h('textarea', { placeholder: 'Write freely: themes, transitions, why this track exists…' });
       ta.value = item.b;
       ta.addEventListener('input', () => { item.set(item.t, ta.value); save(); });
       ti.addEventListener('input', () => {
         item.t = ti.value; item.set(ti.value, ta.value); save();
-        const b = document.querySelector('[data-pid="' + sel.id + '"]'); if (b) b.textContent = ti.value || 'Senza titolo';
-        const hh = document.querySelector('.crh h2'); if (hh) hh.textContent = ti.value || 'Senza titolo';
+        const b = document.querySelector('[data-pid="' + sel.id + '"]'); if (b) b.textContent = ti.value || 'Untitled';
+        const hh = document.querySelector('.crh h2'); if (hh) hh.textContent = ti.value || 'Untitled';
       });
 
       body = h('div', { class: 'crb', style: 'display:flex;flex-direction:column;white-space:normal' }, item.page ? ti : null, ta, gallery(item));
     } else {
-      body = h('div', { class: 'crb' }, item.b || h('span', { class: 'rh' }, 'Ancora vuota. Premi Modifica per scrivere.'), gallery(item));
+      body = h('div', { class: 'crb' }, item.b || h('span', { class: 'rh' }, 'Still empty.'), gallery(item));
     }
     right = h('div', { class: 'cr' },
       h('div', { class: 'crh' },
-        h('button', { class: 'concept-back ib', 'aria-label': 'Torna ai concept', onclick: () => { S.cref = null; render(); } }, '‹'),
+        h('button', { class: 'concept-back ib', 'aria-label': 'Back to concepts', onclick: () => { S.cref = null; render(); } }, '‹'),
         h('h2', {}, item.t),
-        h('button', { class: 'ghost', onclick: () => addImages(item) }, '+ Immagine'),
+        h('button', { class: 'ghost', onclick: () => addImages(item) }, '+ Image'),
 
-        h('button', { class: 'ghost', onclick: item.del }, item.page ? 'Elimina' : 'Svuota')),
+        h('button', { class: 'ghost', onclick: item.del }, item.page ? 'Delete' : 'Clear')),
       body);
   }
   return h('div', { class: 'conc' + (item ? ' concept-detail' : ' concept-list') }, left, right);
@@ -1049,9 +1049,9 @@ const G = {
 };
 
 const LABEL = {
-  sync: 'Sincronizzo…',
-  ok: 'Sincronizzato',
-  err: 'Errore'
+  sync: 'Syncing…',
+  ok: 'Synced',
+  err: 'Error'
 };
 
 const hashOf = o => {
@@ -1074,12 +1074,12 @@ const GLOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" 
 function gBtn(big) {
   const b = h('button', {
     class: 'gbtn ' + (big ? 'big' : 'sm'),
-    'aria-label': 'Accedi con Google',
+    'aria-label': 'Sign in with Google',
     onclick: signIn
   });
   const ic = h('span', { style: 'display:inline-flex' });
   ic.innerHTML = GLOGO;
-  b.append(ic, h('span', { class: 'gl' }, 'Accedi con Google'));
+  b.append(ic, h('span', { class: 'gl' }, 'Sign in with Google'));
   return b;
 }
 
@@ -1096,7 +1096,7 @@ function fillAuth(el) {
       class: 'ghost cloud',
       'data-st': G.state,
       title: 'Google Drive: ' + LABEL[G.state],
-      'aria-label': 'Account Google e sincronizzazione',
+      'aria-label': 'Google account and sync',
       onclick: openSync
     },
       h('span', { class: 'av' }, (S.g.email || '?')[0]),
@@ -1116,7 +1116,7 @@ function loginScreen() {
   return h('div', { class: 'login' },
     h('span', { class: 'lg' }, 'S'),
     h('h1', {}, 'Songbook'),
-    h('p', {}, 'Accedi per ritrovare album, testi e tracce su tutti i tuoi dispositivi.'),
+    h('p', {}, 'Sign in to find your albums, lyrics and tracks on all your devices.'),
     gBtn(true)
   );
 }
@@ -1150,7 +1150,7 @@ async function connectRealtime() {
     );
 
     if (!response.ok) {
-      throw new Error('Impossibile ottenere il ticket realtime');
+      throw new Error('Unable to get the realtime ticket');
     }
 
     const data = await response.json();
@@ -1286,7 +1286,7 @@ async function gfetch(url, opt) {
     } catch (e) {}
 
     throw new Error(
-      detail || 'Errore del servizio: ' + r.status
+      detail || 'Service error: ' + r.status
     );
   }
 
@@ -1573,7 +1573,7 @@ async function syncNow() {
         if (local && !rf) {
           setState(
             'sync',
-            key.startsWith('a:') ? 'Carico un audio…' : 'Carico un’immagine…'
+            key.startsWith('a:') ? 'Uploading audio…' : 'Uploading image…'
           );
           await putBlob(name, local, folder);
 		  changedRemote = true;
@@ -1601,7 +1601,7 @@ if (!G.fromRealtime && changedRemote) {
   notifyRealtime();
 }
 	
-    setState('ok', fails ? fails + ' file non sincronizzati' : '');
+    setState('ok', fails ? fails + ' files not synced' : '');
 
     if (applied && !document.querySelector('.ed:focus')) render();
 
@@ -1619,7 +1619,7 @@ if (!G.fromRealtime && changedRemote) {
   localStorage.removeItem(SESSION_KEY);
 
   S.g = null;
-  setState('out', 'Accedi di nuovo per sincronizzare.');
+  setState('out', 'Sign in again to sync.');
 } else {
       setState('err', e.message);
     }
@@ -1661,7 +1661,7 @@ async function signIn() {
 
   } catch (e) {
     console.error('Errore accesso Google:', e);
-    setState('out', 'Accesso non disponibile: riprova.');
+    setState('out', 'Sign-in unavailable: try again.');
   }
 }
 
@@ -1715,7 +1715,7 @@ async function finishLogin() {
   G.token = session;
   localStorage.setItem(SESSION_KEY, session);
 
-  setState('sync', 'Accesso in corso…');
+  setState('sync', 'Signing in…');
 
   const ok = await restoreSession();
 
@@ -1786,52 +1786,52 @@ function openSync() {
     const signed = !!(S.g && S.g.signed);
     const kids = [
       h('div', { class: 'sync-head' },
-        h('h2', {}, 'Sincronizzazione con Google Drive'),
-        h('button', { class: 'sync-close', 'aria-label': 'Chiudi', onclick: close }, '×')
+        h('h2', {}, 'Google Drive sync'),
+        h('button', { class: 'sync-close', 'aria-label': 'Close', onclick: close }, '×')
       )
     ];
 
     if (!cidNow() && !window.__TAURI__?.opener?.openUrl) {
       kids.push(
-        h('p', {}, 'L’accesso con Google funziona dalla versione online dell’app, non dal file aperto sul computer.')
+        h('p', {}, 'Google sign-in works from the online version of the app, not from the file opened on the computer.')
       );
     } else if (!signed) {
       kids.push(
-        h('p', {}, 'Accedi con Google per salvare album, testi, versioni, concept, immagini e audio nel tuo spazio privato Songbook. I dati saranno disponibili sui tuoi dispositivi.'),
+        h('p', {}, 'Sign in with Google to save albums, lyrics, versions, concepts, images and audio in your private Songbook space. Your data will be available on your devices.'),
         h('div', { class: 'mrow' }, gBtn(true))
       );
     } else {
       kids.push(
-        h('p', {}, 'Collegato' + (S.g.email ? ' come ' + S.g.email : '') + '. I tuoi dati sono salvati nello spazio privato di Songbook.'),
+        h('p', {}, 'Connected' + (S.g.email ? ' as ' + S.g.email : '') + '. Your data is saved in your private Songbook space.'),
         h('p', {}, S.g.last
-          ? 'Ultima sincronizzazione: ' + new Date(S.g.last).toLocaleString('it-IT', {
+          ? 'Last sync: ' + new Date(S.g.last).toLocaleString('en-GB', {
               day: '2-digit',
               month: '2-digit',
               hour: '2-digit',
               minute: '2-digit'
             })
-          : 'Non ancora sincronizzato.'
+          : 'Not synced yet.'
         ),
         h('div', { class: 'mrow' },
           h('button', {
             class: 'btn',
             onclick: () => syncNow()
-          }, 'Sincronizza ora'),
+          }, 'Sync now'),
           h('button', {
             class: 'ghost danger',
             onclick: () => {
-              if (confirm('Uscire da Google? I dati restano su questo dispositivo e nel tuo spazio privato.')) {
+              if (confirm('Sign out of Google? Your data stays on this device and in your private space.')) {
                 close();
                 signOut();
               }
             }
-          }, 'Esci')
+          }, 'Sign out')
         )
       );
     }
 
     if (G.state === 'sync') {
-      kids.push(h('p', {}, G.msg || 'Sincronizzo…'));
+      kids.push(h('p', {}, G.msg || 'Syncing…'));
     } else if (G.msg) {
       kids.push(
         h('p', {
@@ -1844,7 +1844,7 @@ function openSync() {
       h('div', {
         class: 'mdl sync-mdl',
         role: 'dialog',
-        'aria-label': 'Sincronizzazione'
+        'aria-label': 'Sync'
       }, kids)
     );
   };
@@ -1890,7 +1890,7 @@ async function handleDesktopDeepLink(rawUrl) {
 
     handledDesktopCodes.add(code);
 
-    setState('sync', 'Completamento accesso Google…');
+    setState('sync', 'Completing Google sign-in…');
 
     const response = await fetch(
       WORKER + '/api/desktop-auth/exchange',
@@ -1906,7 +1906,7 @@ async function handleDesktopDeepLink(rawUrl) {
     const data = await response.json();
 
     if (!response.ok || !data.session) {
-      throw new Error(data.error || 'Impossibile completare il login');
+      throw new Error(data.error || 'Unable to complete sign-in');
     }
 
     G.token = data.session;
@@ -1920,7 +1920,7 @@ async function handleDesktopDeepLink(rawUrl) {
 
   } catch (e) {
     console.error('Errore login desktop:', e);
-    setState('out', 'Accesso Google non riuscito. Riprova.');
+    setState('out', 'Google sign-in failed. Try again.');
   }
 }
 
