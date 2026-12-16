@@ -2,7 +2,7 @@
 {
   "name": "Songbook",
   "short_name": "Songbook",
-  "description": "La tua libreria musicale, sempre con te.",
+  "description": "Your music library, always with you.",
   "start_url": "./telefono.html",
   "scope": "./",
   "display": "standalone",
