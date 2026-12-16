@@ -125,6 +125,29 @@ function customConfirm(message, title = 'Confirm', confirmText = 'Confirm') {
   });
 }
 
+function customAlert(message, title = 'Notice', buttonText = 'OK') {
+  return new Promise(resolve => {
+    const done = () => {
+      overlay.remove();
+      resolve();
+    };
+
+    const overlay = h('div', { class: 'ov', onclick: e => { if (e.target === overlay) done(); } },
+      h('div', { class: 'mdl', role: 'alertdialog', 'aria-label': title, style: 'text-align:center' },
+        h('div', { style: 'width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:700;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.5);color:#fbbf24' }, '!'),
+        h('h3', {}, title),
+        h('p', {}, message),
+        h('div', { class: 'mdl-actions', style: 'justify-content:center' },
+          h('button', { class: 'btn', onclick: done }, buttonText)
+        )
+      )
+    );
+
+    document.body.append(overlay);
+    overlay.querySelector('button').focus();
+  });
+}
+
 /* ---------- scelta album ---------- */
 async function menu(t, a) {
   document.querySelectorAll('.pop').forEach(p => p.remove());
@@ -1726,7 +1749,55 @@ async function finishLogin() {
 
 /* ---------- Logout ---------- */
 
+async function finalSync() {
+  const t0 = Date.now();
+  while (G.busy && Date.now() - t0 < 30000) {
+    await new Promise(r => setTimeout(r, 200));
+  }
+  if (G.busy) return false;
+
+  setState('sync', 'Syncing before sign out…');
+  await syncNow();
+
+  return G.state === 'ok' && !G.msg;
+}
+
+async function wipeLocalData() {
+  try {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem('songbook:v2');
+    localStorage.removeItem(WC);
+  } catch (e) {}
+
+  wc = {};
+  webCache.clear();
+
+  try {
+    if (idb.db) (await idb.db).close();
+  } catch (e) {}
+  idb.db = null;
+
+  await new Promise(res => {
+    try {
+      const r = indexedDB.deleteDatabase('songbook');
+      r.onsuccess = r.onerror = r.onblocked = () => res();
+    } catch (e) { res(); }
+  });
+}
+
 async function signOut() {
+  // 1. Ultima sincronizzazione: se non riesce, non si esce e non si cancella nulla
+  if (canSync()) {
+    const ok = await finalSync();
+
+    if (!ok) {
+      setState('err', 'Sign out cancelled: your latest changes could not be synced to Google Drive. Check your connection and try again.');
+      await customAlert('Your latest changes could not be synced to Google Drive. Check your connection and try again.', 'Sign out cancelled');
+      return;
+    }
+  }
+
+  // 2. Chiusura della sessione sul server
   const session = G.token;
 
   try {
@@ -1740,29 +1811,30 @@ async function signOut() {
     }
   } catch (e) {}
 
-if (G.ws) {
-  G.ws.onclose = null;
-  G.ws.close();
-  G.ws = null;
-}
+  if (G.ws) {
+    G.ws.onclose = null;
+    G.ws.close();
+    G.ws = null;
+  }
 
-clearTimeout(G.wsRetry);
-clearTimeout(G.wsPending);
+  clearTimeout(G.wsRetry);
+  clearTimeout(G.wsPending);
+  clearTimeout(G.t);
 
   G.token = null;
   localStorage.removeItem(SESSION_KEY);
 
-  S.g = null;
-  S.skip = false;
+  // 3. Cancellazione della copia locale (su Google Drive non si tocca nulla)
+  await wipeLocalData();
+  S = fresh();
 
-  S.albums.forEach(a => {
-    delete a.sync;
-  });
-
-  save();
   setState('out');
   render();
+
+  // render() salva lo stato: rimuove anche quel guscio vuoto
+  try { localStorage.removeItem(KEY); } catch (e) {}
 }
+
 
 /* ---------- Finestra sincronizzazione ---------- */
 
@@ -1819,8 +1891,8 @@ function openSync() {
           }, 'Sync now'),
           h('button', {
             class: 'ghost danger',
-            onclick: () => {
-              if (confirm('Sign out of Google? Your data stays on this device and in your private space.')) {
+            onclick: async () => {
+              if (await customConfirm('Your latest changes will be synced to Google Drive first, then the copy of your data on this device will be deleted. Your data on Google Drive is not affected.', 'Sign out', 'Sign out')) {
                 close();
                 signOut();
               }
