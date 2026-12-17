@@ -27,19 +27,21 @@ Download the latest version of Songbook from the [GitHub Releases](https://githu
 
 Choose the installer corresponding to your operating system.
 
-### Web Version
+### Mobile Web App
 
-You can also use Songbook directly from your browser, without installing anything:
+Songbook is also available as a web app designed for mobile devices.
 
 [Open Songbook](https://nicolaoggiano.github.io/Songbook/)
+
+You can also install it directly from your browser to use it like a native app, without downloading it from an app store.
 
 ## Source Code
 
 The repository contains the source code for each supported platform:
 
-- `mobile/` – Mobile and web application source code.
+- `mobile/` – Mobile web app source code.
 - `desktop/` – Windows desktop application source code.
-- `macOS/` – macOS application source code.
+- `macOS/` – macOS desktop application source code.
 
 ## Technologies
 
