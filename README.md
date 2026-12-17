@@ -21,11 +21,25 @@ The project provides different versions of the application for desktop and mobil
 
 ## Getting Started
 
-Choose the version that matches your device:
+### Download
 
-- **Mobile / Web:** [Open Songbook](https://nicolaoggiano.github.io/Songbook/)
-- **Windows:** See the `desktop/` folder.
-- **macOS:** See the `macOS/` folder.
+Download the latest version of Songbook from the [GitHub Releases](https://github.com/NicolaOggiano/Songbook/releases) page.
+
+Choose the installer corresponding to your operating system.
+
+### Web Version
+
+You can also use Songbook directly from your browser, without installing anything:
+
+[Open Songbook](https://nicolaoggiano.github.io/Songbook/)
+
+## Source Code
+
+The repository contains the source code for each supported platform:
+
+- `mobile/` – Mobile and web application source code.
+- `desktop/` – Windows desktop application source code.
+- `macOS/` – macOS application source code.
 
 ## Technologies
 
