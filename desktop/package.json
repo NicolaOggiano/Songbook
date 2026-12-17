@@ -1,0 +1,17 @@
+{
+  "name": "songbook-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "wrangler": "^4.169.1"
+  },
+  "dependencies": {
+    "@tauri-apps/plugin-deep-link": "^2.6.3",
+    "@tauri-apps/plugin-opener": "^2.7.3"
+  }
+}
