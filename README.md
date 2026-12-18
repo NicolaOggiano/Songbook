@@ -1,26 +1,22 @@
 # Songbook
 
-### Personal Songwriting Organizer
-
-A personal space to organize, write and manage your songs.
-
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/nicola_oggiano)
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/YOUR_KOFI_USERNAME)
 
 ---
 
 ## About
 
-Songbook is a personal songwriting application designed to help you keep your musical ideas, lyrics and projects organized in one place.
+Songbook is a personal songwriting application designed to help you organize, write and manage your songs in one place.
 
-It is built for songwriters who want a simple and dedicated space to manage their songs and access them across different devices.
+It provides desktop and mobile versions, with Google Drive integration for cloud synchronization.
 
 ## Features
 
 - **Song Management** – Create, organize and manage your songs.
-- **Lyrics Editor** – Write and edit your lyrics in a dedicated editor.
-- **Cloud Synchronization** – Synchronize your songs through Google Drive.
-- **Google Account Integration** – Connect your Google account to access your personal data.
-- **Cross-Platform** – Use Songbook across supported desktop and mobile platforms.
+- **Lyrics Editor** – Write and edit your lyrics.
+- **Cloud Synchronization** – Keep your songs synchronized through Google Drive.
+- **Google Account Integration** – Connect your Google account to access your songs.
+- **Cross-Platform** – Access Songbook across supported platforms.
 
 ## Getting Started
 
@@ -40,7 +36,7 @@ You can install it directly from your mobile browser and use it like a native ap
 
 ## Project Structure
 
-The repository is organized into the following directories:
+The repository contains the source code for each supported platform:
 
 | Folder | Description |
 |---|---|
@@ -67,11 +63,9 @@ Tools used:
 
 ## Support the Project
 
-If you find Songbook useful and would like to support its development, consider buying me a coffee!
+If you find Songbook useful and would like to support its development, you can buy me a coffee on Ko-fi.
 
 Your support helps me maintain the project and work on future improvements.
-
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/YOUR_KOFI_USERNAME)
 
 ## Developer
 
