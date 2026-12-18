@@ -64,6 +64,12 @@ Tools used:
 
 Created by **Nicola Oggiano**.
 
+## Support the Project
+
+If you find Songbook useful and would like to support its development, you can make a donation.
+
+[Support Songbook](https://ko-fi.com/nicola_oggiano)
+
 ---
 
 *Songbook – Your songs, organized in one place.*
