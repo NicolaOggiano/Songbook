@@ -1,23 +1,26 @@
 # Songbook
 
-**Songbook** is a personal songwriting application designed to help you organize, write and manage your songs in one place.
+### Personal Songwriting Organizer
 
-The project provides different versions of the application for desktop and mobile devices, with Google Drive integration for cloud synchronization.
+A personal space to organize, write and manage your songs.
 
-## Project Structure
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/nicola_oggiano)
 
-| Folder | Description |
-|---|---|
-| `mobile/` | Web and mobile version of Songbook |
-| `desktop/` | Windows desktop application |
-| `macOS/` | macOS application |
+---
+
+## About
+
+Songbook is a personal songwriting application designed to help you keep your musical ideas, lyrics and projects organized in one place.
+
+It is built for songwriters who want a simple and dedicated space to manage their songs and access them across different devices.
 
 ## Features
 
-- **Song Management** – Organize and manage your songs.
-- **Lyrics Editor** – Write and edit your lyrics.
-- **Cloud Synchronization** – Keep your songs synchronized through Google Drive.
-- **Cross-Platform** – Access Songbook across supported platforms.
+- **Song Management** – Create, organize and manage your songs.
+- **Lyrics Editor** – Write and edit your lyrics in a dedicated editor.
+- **Cloud Synchronization** – Synchronize your songs through Google Drive.
+- **Google Account Integration** – Connect your Google account to access your personal data.
+- **Cross-Platform** – Use Songbook across supported desktop and mobile platforms.
 
 ## Getting Started
 
@@ -29,19 +32,21 @@ Choose the installer corresponding to your operating system.
 
 ### Mobile Web App
 
-Songbook is also available as a web app designed for mobile devices.
+Songbook is also available as a web app designed exclusively for mobile devices.
 
-[Open Songbook](https://nicolaoggiano.github.io/Songbook/)
+[Open Songbook Mobile](https://nicolaoggiano.github.io/Songbook/)
 
-You can also install it directly from your browser to use it like a native app, without downloading it from an app store.
+You can install it directly from your mobile browser and use it like a native app, without downloading it from an app store.
 
-## Source Code
+## Project Structure
 
-The repository contains the source code for each supported platform:
+The repository is organized into the following directories:
 
-- `mobile/` – Mobile web app source code.
-- `desktop/` – Windows desktop application source code.
-- `macOS/` – macOS desktop application source code.
+| Folder | Description |
+|---|---|
+| `mobile/` | Mobile web app source code |
+| `desktop/` | Windows desktop application source code |
+| `macOS/` | macOS desktop application source code |
 
 ## Technologies
 
@@ -60,15 +65,17 @@ Tools used:
 - [ChatGPT](https://chatgpt.com/)
 - [Claude](https://claude.ai/)
 
+## Support the Project
+
+If you find Songbook useful and would like to support its development, consider buying me a coffee!
+
+Your support helps me maintain the project and work on future improvements.
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/YOUR_KOFI_USERNAME)
+
 ## Developer
 
 Created by **Nicola Oggiano**.
-
-## Support the Project
-
-If you find Songbook useful and would like to support its development, you can make a donation.
-
-[Support Songbook](https://ko-fi.com/nicola_oggiano)
 
 ---
 
